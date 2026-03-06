@@ -154,6 +154,22 @@
             style="height: 25%; width: 25%;">
     </div>
 
+    <!-- Desktop Mode Control -->
+    <div id="desktop-mode-control"
+        style="position: fixed; bottom: 60px; right: 20px; z-index: 100; cursor: pointer; font-family: 'IM Fell English', serif; background: var(--bg-paper); padding: 5px 10px; border: 1px solid var(--text-faint);">
+        <a href="#" onclick="confirmDesktopMode(event)" style="text-decoration: none; color: inherit;">[ plain mode
+            ]</a>
+    </div>
+
+    <script>
+        function confirmDesktopMode(e) {
+            e.preventDefault();
+            if (confirm("This mode is made especially for desktop. Do you wish to proceed?")) {
+                window.location.href = "desktopindex.html?autoplay=1";
+            }
+        }
+    </script>
+
     <!-- Music Player Control -->
     <div id="music-control"
         style="position: fixed; bottom: 20px; right: 20px; z-index: 100; cursor: pointer; font-family: 'IM Fell English', serif; background: var(--bg-paper); padding: 5px 10px; border: 1px solid var(--text-faint);">
