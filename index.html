@@ -3,7 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Demo</title>
+  <title>korry // main page</title>
+  <meta name="description" content="if life doesn't kill me , nostalgia will">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://korrykatti.github.io/">
+  <meta property="og:title" content="korry // blog">
+  <meta property="og:description" content="if life doesn't kill me , nostalgia will">
+  <meta property="og:image" content="https://korrykatti.github.io/assets/img/main-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="korry // blog">
+  <meta name="twitter:description" content="if life doesn't kill me ,nostalgia will">
+  <meta name="twitter:image" content="https://korrykatti.github.io/assets/img/main-image.png">
+  <link rel="icon" href="assets/img/icon.jpeg">
   <script defer src="/assets/js/umami.js" data-host-url="https://cloud.umami.is" data-website-id="ed2f6a6a-1a9a-4f71-a203-c633f8833e5c"></script>
   <style>
     * {
@@ -129,10 +140,10 @@
     .recent-panel {
       position: absolute;
       right: 2rem;
-      top: calc(50% + 200px);
+      bottom: 50px;
       z-index: 2;
       width: min(320px, 32vw);
-      max-height: 200px;
+      max-height: min(200px, calc(100vh - 120px));
       overflow-y: auto;
       color: #fff;
       background: rgba(0, 0, 0, 0.55);
@@ -207,23 +218,96 @@
       left: 0;
       right: 0;
       bottom: 0;
-      height: 56px;
+      min-height: 40px;
+      padding: 6px 1rem;
       z-index: 3;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 1.5rem;
+      gap: 1rem;
       flex-wrap: wrap;
       background: rgba(0, 0, 0, 0.55);
       color: #fff;
-      font-size: 12px;
+      font-size: 11px;
       letter-spacing: 0.02em;
       backdrop-filter: blur(4px);
-      padding: 0 1rem;
     }
     .footer-bar span, .footer-bar div {
       opacity: 0.9;
     }
+    @media (max-width: 960px) {
+      html, body {
+        overflow-y: auto;
+        height: auto;
+      }
+      .stage {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+        padding: 1rem 0 2.5rem;
+      }
+      .bg-video {
+        position: fixed;
+      }
+      .overlay {
+        position: fixed;
+        inset: 0;
+      }
+      .links-panel,
+      .activity-panel,
+      .recent-panel,
+      .about-panel {
+        position: relative !important;
+        left: auto !important;
+        right: auto !important;
+        top: auto !important;
+        bottom: auto !important;
+        transform: none !important;
+        margin: 1rem auto;
+        width: min(560px, 92vw);
+        max-width: 92vw;
+      }
+      .visitor-counter {
+        position: relative !important;
+        left: auto !important;
+        right: auto !important;
+        top: auto !important;
+        bottom: auto !important;
+        transform: none !important;
+        margin: 1rem auto;
+        display: flex;
+        justify-content: center;
+        width: 100%;
+      }
+      .footer-bar {
+        position: relative;
+        margin-top: 1.5rem;
+      }
+    }
+    @media (max-width: 600px) {
+      .links-panel,
+      .activity-panel,
+      .recent-panel,
+      .about-panel {
+        width: 94vw;
+        max-width: 94vw;
+        padding: 0.85rem 1rem;
+        font-size: 0.88rem;
+      }
+      .recent-panel {
+        max-height: 160px;
+      }
+      .footer-bar {
+        font-size: 10px;
+        gap: 0.5rem;
+        padding: 6px 0.5rem;
+      }
+      .activity-panel img {
+        width: 72px !important;
+        height: 72px !important;
+      }
+    }
+
   </style>
 </head>
 <body>
