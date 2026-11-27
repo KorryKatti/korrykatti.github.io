@@ -254,24 +254,15 @@ async function fetchBlogMiniStream() {
 
         if (container && posts.length > 0) {
             container.innerHTML = '';
-            // Get latest 5 posts
-            Array.from(posts).slice(0, 5).forEach(post => {
+            Array.from(posts).slice(0, 6).forEach(post => {
                 const titleLink = post.querySelector('.post-title a');
-                const title = titleLink.textContent.toLowerCase();
-                const link = titleLink.getAttribute('href');
-                const date = post.querySelector('.post-meta').textContent;
-                const excerpt = post.querySelector('.post-excerpt');
-
-                // Adjust link since we are in root and link is for blog/index.html
+                if (!titleLink) return;
+                let title = (titleLink.textContent || '').trim().toLowerCase();
+                if (title.length > 48) title = title.slice(0, 45) + '…';
+                const link = titleLink.getAttribute('href') || '#';
                 const fullLink = link.startsWith('http') ? link : `blog/${link.replace(/^\.\//, '')}`;
-
                 const item = document.createElement('li');
-                item.className = 'log-item';
-                item.innerHTML = `
-                    <a href="${fullLink}" class="log-link" style="font-size: 1.1rem;">${title}</a>
-                    <div style="font-size: 0.8rem; opacity: 0.5; margin-top: 0.3rem;">${excerpt ? excerpt.textContent.trim() : ''}</div>
-                    <div style="font-size: 0.75rem; opacity: 0.4; margin-top: 0.2rem; font-family: monospace;">${date}</div>
-                `;
+                item.innerHTML = `<a href="${fullLink}">${title}</a>`;
                 container.appendChild(item);
             });
         }
@@ -365,42 +356,75 @@ function renderStatus(presence) {
 
     let label = status.toUpperCase();
     let activityContent = '';
+    let activityIconUrl = '';
 
-    if (status === 'online') {
-        if (presence.listening_to_spotify && presence.spotify) {
-            label = 'LISTEN';
-            let track = `${presence.spotify.song || ''} - ${presence.spotify.artist || ''}`.toLowerCase();
-            if (track.length > 30) track = track.substring(0, 27) + '...';
-            activityContent = track;
-        } else if (Array.isArray(presence.activities) && presence.activities.length > 0) {
-            // Skip type 4 (Custom Status) -- its name carries no information.
-            const activity = presence.activities.find(a => a && a.type !== 4 && a.name) || null;
-            if (activity) {
-                if (activity.name.toLowerCase() === 'spotify') {
-                    label = 'LISTEN';
-                    let track = `${activity.details || ''} - ${activity.state || ''}`.toLowerCase();
-                    if (track.length > 30) track = track.substring(0, 27) + '...';
-                    activityContent = track;
-                } else {
-                    let name = (activity.name || '').toLowerCase();
-                    if (name.length > 25) name = name.substring(0, 22) + '...';
-                    activityContent = name;
-                }
+    if (presence.listening_to_spotify && presence.spotify) {
+      label = 'LISTEN';
+      let track = `${presence.spotify.song || ''} - ${presence.spotify.artist || ''}`.toLowerCase();
+      if (track.length > 60) track = track.substring(0, 57) + '...';
+      activityContent = track;
+      if (presence.spotify.album_art_url) activityIconUrl = presence.spotify.album_art_url;
+    } else if (Array.isArray(presence.activities) && presence.activities.length > 0) {
+      const activity = presence.activities.find(a => a && a.type !== 4 && a.name) || null;
+      if (activity) {
+        if (activity.name && activity.name.toLowerCase() === 'spotify') {
+          label = 'LISTEN';
+          let track = `${activity.details || ''} - ${activity.state || ''}`.toLowerCase();
+          if (track.length > 60) track = track.substring(0, 57) + '...';
+          activityContent = track;
+        } else {
+          const parts = [];
+          if (activity.details) parts.push(activity.details);
+          if (activity.state) parts.push(activity.state);
+          if (parts.length > 0) {
+            activityContent = parts.join(' — ').toLowerCase();
+          } else {
+            activityContent = (activity.name || '').toLowerCase();
+          }
+          if (activityContent.length > 60) activityContent = activityContent.substring(0, 57) + '...';
+          // Try to extract image from assets
+          const img = activity.assets && (activity.assets.large_image || activity.assets.small_image);
+          if (img) {
+            if (img.startsWith('http://') || img.startsWith('https://')) {
+              activityIconUrl = img;
+            } else if (img.includes('/https/')) {
+              activityIconUrl = 'https://' + img.split('/https/').pop();
+            } else if (img.includes('/http/')) {
+              activityIconUrl = 'http://' + img.split('/http/').pop();
             }
+            // mp:external other forms are hard to resolve; leave empty
+          }
         }
+      }
     }
 
-    const dotColor = status === 'online' ? '#16a34a' : '#dc2626';
-    statusHTML += `<span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: ${dotColor}; flex-shrink: 0;"></span>`;
-    statusHTML += `<span style="font-weight: 600; font-size: inherit; letter-spacing: 0.5px; color: ${dotColor};">${label}</span>`;
+    let dotColor = '#747f8d';
+    if (status === 'online') dotColor = '#3ba55d';
+    else if (status === 'idle') dotColor = '#faa61a';
+    else if (status === 'dnd') dotColor = '#ed4245';
+    else if (status === 'offline') dotColor = '#747f8d';
+    const isSpotify = label === 'LISTEN' && !!activityIconUrl;
+    if (isSpotify) dotColor = '#1DB954';
+    const panel = document.querySelector('.activity-panel');
+    if (panel) panel.style.borderColor = dotColor;
 
     if (activityContent) {
-        statusHTML += `<span style="opacity: 0.5; margin: 0 0.5rem;">//</span>`;
-        statusHTML += `<span>${activityContent}</span>`;
-    } else if (status === 'offline') {
-        statusHTML += `<span style="opacity: 0.5; margin-left: 0.5rem; color: #dc2626;">off</span>`;
+        if (activityIconUrl) {
+            statusHTML += `<div>`;
+            statusHTML += `<img src="${activityIconUrl}" alt="" style="display:block;width:96px;height:96px;border-radius:6px;object-fit:cover;">`;
+            statusHTML += `<div style="margin-top:0.35rem;font-size:0.85rem;opacity:0.95;word-break:break-word;">${activityContent}</div>`;
+            statusHTML += `</div>`;
+        } else {
+            statusHTML += `<div style="opacity:0.95;">${activityContent}</div>`;
+        }
     } else {
-        statusHTML += `<span style="opacity: 0.7; margin-left: 0.5rem;">idle</span>`;
+        statusHTML += `<div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">`;
+        statusHTML += `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background-color:${dotColor};flex-shrink:0;"></span>`;
+        statusHTML += `<span style="font-weight:600;font-size:inherit;letter-spacing:0.5px;color:${dotColor};">${label}</span>`;
+        statusHTML += `</div>`;
+        if (status === 'offline') {
+            statusHTML += `<div style="opacity:0.5;margin-top:0.25rem;color:#747f8d;">offline</div>`;
+        }
     }
 
     statusContainer.innerHTML = statusHTML;

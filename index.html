@@ -3,45 +3,305 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>korry // main page</title>
-  <meta name="description" content="if life doesn't kill me , nostalgia will">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://korrykatti.github.io/">
-  <meta property="og:title" content="korry // blog">
-  <meta property="og:description" content="if life doesn't kill me , nostalgia will">
-  <meta property="og:image" content="https://korrykatti.github.io/assets/img/main-image.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="korry // blog">
-  <meta name="twitter:description" content="if life doesn't kill me ,nostalgia will">
-  <meta name="twitter:image" content="https://korrykatti.github.io/assets/img/main-image.png">
-  <link rel="icon" href="assets/img/icon.jpeg">
-  <link rel="stylesheet" href="style.css?v=4.0">
+  <title>Demo</title>
+  <script defer src="/assets/js/umami.js" data-host-url="https://cloud.umami.is" data-website-id="ed2f6a6a-1a9a-4f71-a203-c633f8833e5c"></script>
   <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg-deep, #fff); }
-    .frame-layout { display: flex; height: 100vh; width: 100vw; }
-    .frame-left { width: 260px; min-width: 220px; height: 100%; border: 0; border-right: 1px solid var(--border-color, #000); }
-    .frame-right { flex: 1; height: 100%; border: 0; min-width: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: #000;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Background video */
+    .bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    /* Overlay layer above video */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .overlay img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* About me panel on right */
+    .about-panel {
+      position: absolute;
+      top: 50%;
+      right: 2rem;
+      transform: translateY(-50%);
+      z-index: 2;
+      max-width: min(420px, 40vw);
+      color: #fff;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 1.5rem 1.5rem 1.25rem;
+      backdrop-filter: blur(6px);
+      line-height: 1.6;
+    }
+    .about-panel p {
+      margin-bottom: 0.75rem;
+    }
+    .about-panel p:last-of-type {
+      margin-bottom: 0;
+    }
+    .about-panel .muted {
+      font-size: 0.85rem;
+      opacity: 0.75;
+    }
+    .about-panel #quote-display {
+      margin-top: 1rem;
+      font-style: italic;
+      opacity: 0.85;
+      font-size: 0.95rem;
+    }
+
+    /* Links panel on left */
+    .links-panel {
+      position: absolute;
+      top: 50%;
+      left: 2rem;
+      transform: translateY(-50%);
+      z-index: 2;
+      max-width: min(320px, 32vw);
+      color: #fff;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 1.5rem;
+      backdrop-filter: blur(6px);
+      line-height: 1.6;
+    }
+
+    /* Activity panel */
+    .activity-panel {
+      position: absolute;
+      top: 2rem;
+      right: 2rem;
+      z-index: 2;
+      max-width: min(360px, 40vw);
+      color: #fff;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 1rem 1.25rem;
+      backdrop-filter: blur(6px);
+      line-height: 1.5;
+      font-size: 0.9rem;
+    }
+    .activity-panel #status-container {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    /* Recent posts panel */
+    .recent-panel {
+      position: absolute;
+      right: 2rem;
+      top: calc(50% + 200px);
+      z-index: 2;
+      width: min(320px, 32vw);
+      max-height: 200px;
+      overflow-y: auto;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 1rem 1.25rem;
+      backdrop-filter: blur(6px);
+      line-height: 1.5;
+      font-size: 0.85rem;
+    }
+    .recent-panel h3 {
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+      opacity: 0.9;
+    }
+    .recent-panel ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .recent-panel li {
+      padding: 0.25rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .recent-panel li:last-child {
+      border-bottom: none;
+    }
+    .recent-panel a {
+      color: #fff;
+      text-decoration: none;
+    }
+    .recent-panel a:hover {
+      text-decoration: underline;
+    }
+
+    .visitor-counter {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 62px;
+      z-index: 4;
+    }
+    .visitor-counter img {
+      display: block;
+      max-width: 200px;
+      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(0,0,0,0.4);
+      padding: 4px;
+    }
+    .links-panel h3 {
+      font-size: 0.95rem;
+      margin-bottom: 0.5rem;
+      opacity: 0.9;
+    }
+    .links-panel ul {
+      list-style: none;
+      margin-bottom: 1rem;
+    }
+    .links-panel ul:last-child {
+      margin-bottom: 0;
+    }
+    .links-panel a {
+      color: #fff;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .links-panel a:hover {
+      opacity: 0.8;
+    }
+
+    .footer-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 56px;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      backdrop-filter: blur(4px);
+      padding: 0 1rem;
+    }
+    .footer-bar span, .footer-bar div {
+      opacity: 0.9;
+    }
   </style>
-  <script>
-    (function(){
-      // prevent the shell from being loaded inside a frame (avoids nested sidebars)
-      if (window.self !== window.top) {
-        window.top.location = window.location.href;
-        return;
-      }
-      var t = localStorage.getItem('theme');
-      if (t === 'dark') document.documentElement.classList.add('dark-mode');
-      window.addEventListener('DOMContentLoaded', function(){
-        if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-mode');
-      });
-      window.addEventListener('storage', function(e){ if(e.key==='theme'){ document.body.classList.toggle('dark-mode', e.newValue==='dark'); } });
-    })();
-  </script>
 </head>
 <body>
-  <div class="frame-layout">
-    <iframe src="explorer.html" title="Explorer" class="frame-left" name="explorer-frame"></iframe>
-    <iframe src="home.html" title="Main" class="frame-right" name="main-frame"></iframe>
+  <div class="stage">
+    <!-- Background: horizontal video from assets/media -->
+    <video class="bg-video" autoplay muted loop playsinline>
+      <source src="assets/media/horizontal.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+
+    <!-- Layer above: looking.png from same folder (assets/media) -->
+    <div class="overlay" aria-hidden="true">
+      <img src="assets/media/8a11d5cffab4e1aa15fff9b5465df18d-removebg-preview(1)_waifu2x_art_scale.png" alt="Overlay graphic">
+    </div>
+
+    <!-- Links (left side) -->
+    <div class="links-panel">
+      <h3>social</h3>
+      <ul>
+        <li><a href="https://x.com/dunkelkron" target="_blank" rel="noopener">x / dunkelkron</a></li>
+        <li><a href="https://github.com/korrykatti" target="_blank" rel="noopener">github / korrykatti</a></li>
+      </ul>
+      <h3>content</h3>
+      <ul>
+        <li><a href="/blog/index.html">blog</a></li>
+        <li><a href="/rss.xml">rss</a></li>
+        <li><a href="/guestbook/">guestbook</a></li>
+      </ul>
+      <h3>creations</h3>
+      <ul>
+        <li><a href="https://korrykatti.pythonanywhere.com/" target="_blank" rel="noopener">image board</a></li>
+        <li><a href="/apps/index.html">small apps</a></li>
+      </ul>
+      <h3>projects</h3>
+      <ul>
+        <li><a href="/projects/ektara/">ektara</a></li>
+        <li><a href="/projects/franz-hermann/">franz hermann</a></li>
+        <li><a href="https://github.com/korrykatti/precious" target="_blank" rel="noopener">precious</a></li>
+        <li><a href="https://github.com/korrykatti/Thunder" target="_blank" rel="noopener">thunder</a></li>
+        <li><a href="https://github.com/korrykatti/minimal_blog" target="_blank" rel="noopener">minimal_blog</a></li>
+        <li><a href="https://github.com/korrykatti/game" target="_blank" rel="noopener">game</a></li>
+      </ul>
+    </div>
+
+    <!-- Activity box -->
+    <div class="activity-panel">
+      <div style="font-size: 0.75rem; opacity: 0.7; margin-bottom: 0.35rem; letter-spacing: 0.05em;">CURRENT ACTIVITY</div>
+      <div id="status-container">fetching status...</div>
+    </div>
+
+    <!-- Recent posts -->
+    <div class="recent-panel">
+      <h3>recent posts</h3>
+      <ul id="blog-mini-stream" class="recent-list">
+        <li style="opacity:0.6;">loading...</li>
+      </ul>
+    </div>
+
+    <!-- Visitor counter -->
+    <div class="visitor-counter">
+      <img src="https://mayu.due.moe/get/@korrykatti?theme=lain&padding=6" alt="visitor counter">
+    </div>
+
+    <!-- About me (right side) -->
+    <div class="about-panel">
+      <p>hello, korry here. currently in college, learning, and building.</p>
+      <p class="muted">this site is a collection of my work and stuff i think are cool. forever a work in progress.</p>
+      <div id="quote-display"></div>
+    </div>
+
+    <footer class="footer-bar">
+      <div id="wakatime-display">telemetry_off</div>
+      <span>::</span>
+      <div id="github-display">signal_lost</div>
+      <span>::</span>
+      <div id="last-updated">...</div>
+    </footer>
   </div>
+  <script src="assets/js/main.js"></script>
 </body>
 </html>
