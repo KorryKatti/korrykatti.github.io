@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waifu Image Browser | Browse Anime Images by Tag, Artist, and Source</title>
+    <meta name="description" content="Waifu Image Browser is a client-side anime image browser powered by the Waifu API. Filter images by tags, NSFW mode, order, and orientation; load more results; and view image details including artist, source, dimensions, and tags.">
+    <meta name="author" content="korry">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="theme-color" content="#d94f8a">
+    <meta name="application-name" content="Waifu Image Browser">
+    <meta name="keywords" content="waifu api, anime image browser, anime images, waifu images, tag filter, anime art source, artist metadata, NSFW filter, image browser">
+    <link rel="canonical" href="https://korrykatti.github.io/projects/waifu/">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="korrykatti">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://korrykatti.github.io/projects/waifu/">
+    <meta property="og:title" content="Waifu Image Browser | Browse Anime Images by Tag, Artist, and Source">
+    <meta property="og:description" content="Browse anime images from the Waifu API with filters for tags, NSFW mode, order, and orientation. Open image details for artist, source, size, and tags.">
+    <meta property="og:image" content="https://korrykatti.github.io/assets/img/icon.jpeg">
+    <meta property="og:image:alt" content="korrykatti site icon">
+
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@dunkelkron">
+    <meta name="twitter:title" content="Waifu Image Browser | Browse Anime Images by Tag, Artist, and Source">
+    <meta name="twitter:description" content="Browse anime images from the Waifu API with filters for tags, NSFW mode, order, and orientation. Open image details for artist, source, size, and tags.">
+    <meta name="twitter:image" content="https://korrykatti.github.io/assets/img/icon.jpeg">
+
+    <link rel="icon" href="/assets/img/icon.jpeg">
+    <script defer src="/assets/js/umami.js" data-host-url="https://cloud.umami.is" data-website-id="ed2f6a6a-1a9a-4f71-a203-c633f8833e5c"></script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebPage",
+          "@id": "https://korrykatti.github.io/projects/waifu/#webpage",
+          "url": "https://korrykatti.github.io/projects/waifu/",
+          "name": "Waifu Image Browser",
+          "description": "A client-side anime image browser powered by the Waifu API. Filter by tags, NSFW mode, order, and orientation, then inspect image metadata.",
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "korrykatti",
+            "url": "https://korrykatti.github.io/"
+          },
+          "about": {
+            "@type": "WebAPI",
+            "name": "Waifu API",
+            "url": "https://waifu-api-eosin.vercel.app/",
+            "documentation": "https://waifu-api-docs.vercel.app/"
+          }
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://korrykatti.github.io/projects/waifu/#app",
+          "name": "Waifu Image Browser",
+          "url": "https://korrykatti.github.io/projects/waifu/",
+          "applicationCategory": "MultimediaApplication",
+          "operatingSystem": "Any",
+          "browserRequirements": "Requires JavaScript and network access to the Waifu API.",
+          "description": "Browse anime images from the Waifu API with tag filters, NSFW mode, ordering, orientation, pagination, and image detail view.",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "creator": {
+            "@type": "Person",
+            "name": "korry",
+            "url": "https://korrykatti.github.io/"
+          }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "@id": "https://korrykatti.github.io/projects/waifu/#breadcrumbs",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://korrykatti.github.io/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Waifu Image Browser",
+              "item": "https://korrykatti.github.io/projects/waifu/"
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+
+    <style>
+        @font-face {
+            font-family: 'Space Grotesk';
+            font-style: normal;
+            font-weight: 300 700;
+            font-display: swap;
+            src: url('/assets/fonts/space-grotesk-latin.woff2') format('woff2');
+            unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+                U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+        }
+
+        @font-face {
+            font-family: 'Space Grotesk';
+            font-style: normal;
+            font-weight: 300 700;
+            font-display: swap;
+            src: url('/assets/fonts/space-grotesk-latin-ext.woff2') format('woff2');
+            unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+1EF2-1EFF,
+                U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+        }
+
+        :root {
+            --bg-deep: #ffffff;
+            --bg-panel: #f7f5f6;
+            --bg-panel-alt: #fcfbfb;
+            --text-primary: #000000;
+            --text-dim: #555555;
+            --text-faint: #8a8a8a;
+            --accent: #d94f8a;
+            --border-color: #000000;
+            --danger: #b23a48;
+        }
+
+        .dark-mode {
+            --bg-deep: #120f13;
+            --bg-panel: #1c171d;
+            --bg-panel-alt: #161217;
+            --text-primary: #efe8ed;
+            --text-dim: #a89aa6;
+            --text-faint: #746774;
+            --accent: #ff79b0;
+            --border-color: #3a3038;
+            --danger: #ff8d9b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 500;
+            line-height: 1.65;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .wrap {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 5rem;
+        }
+
+        nav {
+            display: flex;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+            margin-bottom: 2.5rem;
+            flex-wrap: wrap;
+            align-items: baseline;
+        }
+
+        nav .sep { opacity: 0.3; }
+
+        a {
+            color: var(--text-primary);
+            text-decoration: none;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        a:hover {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        h1, h2 {
+            font-family: Georgia, serif;
+            font-weight: 400;
+            line-height: 1.1;
+            text-transform: lowercase;
+            color: var(--accent);
+        }
+
+        h1 {
+            font-size: clamp(2.4rem, 8vw, 3.8rem);
+            letter-spacing: -1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .tagline {
+            font-size: 1.05rem;
+            color: var(--text-dim);
+            margin-bottom: 1.5rem;
+            max-width: 780px;
+        }
+
+        .panel {
+            border: 1px solid var(--border-color);
+            background: var(--bg-panel-alt);
+            padding: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .control label, .control legend {
+            display: block;
+            font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+            font-size: 0.75rem;
+            color: var(--text-faint);
+            margin-bottom: 0.35rem;
+            text-transform: lowercase;
+        }
+
+        select, button, input {
+            font: inherit;
+        }
+
+        select, .btn, .tag-chip {
+            font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+            font-size: 0.8rem;
+            border: 1px solid var(--border-color);
+            background: var(--bg-deep);
+            color: var(--text-primary);
+        }
+
+        select {
+            width: 100%;
+            padding: 0.55rem 0.65rem;
+        }
+
+        .btn {
+            padding: 0.55rem 0.9rem;
+            cursor: pointer;
+        }
+
+        .btn:hover, .tag-chip:hover {
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .btn.primary {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        .btn.primary:hover {
+            opacity: 0.92;
+            color: #fff;
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 0.9rem;
+        }
+
+        .status {
+            font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+            font-size: 0.78rem;
+            color: var(--text-faint);
+            margin-left: auto;
+        }
+
+        .status.error { color: var(--danger); }
+
+        .tags-wrap {
+            border-top: 1px solid var(--border-color);
+            padding-top: 0.9rem;
+        }
+
+        .tags-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            align-items: baseline;
+            margin-bottom: 0.65rem;
+        }
+
+        .tags-head span {
+            font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+            font-size: 0.75rem;
+            color: var(--text-faint);
+            text-transform: lowercase;
+        }
+
+        .tag-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+
+        .tag-chip {
+            padding: 0.3rem 0.55rem;
+            cursor: pointer;
+            background: var(--bg-deep);
+        }
+
+        .tag-chip[aria-pressed="true"] {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1rem;
+        }
+
+        .card {
+            border: 1px solid var(--border-color);
+            background: var(--bg-panel-alt);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .card:hover {
+            border-color: var(--accent);
+        }
+
+        .thumb {
+            aspect-ratio: 4 / 5;
+            background: var(--bg-panel);
+            overflow: hidden;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .card-body {
+            padding: 0.7rem 0.75rem 0.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .card-id {
+            font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+            font-size: 0.74rem;
+            color: var(--text-faint);
+        }
+
+        .card-tags {
+            font-size: 0.82rem;
+            color: var(--text-dim);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .load-more-wrap {
+            display: flex;
+            justify-content: center;
+            margin-top: 1.25rem;
+        }
+
+        .empty {
+            padding: 2.5rem 1rem;
+            text-align: center;
+            color: var(--text-faint);
+            border: 1px dashed var(--border-color);
+            background: var(--bg-panel-alt);
+            font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+            font-size: 0.85rem;
+        }
+
+        dialog {
+            width: min(980px, calc(100vw - 2rem));
+            border: 1px solid var(--border-color);
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            padding: 0;
+            margin: auto;
+        }
+
+        dialog::backdrop {
+            background: rgba(0, 0, 0, 0.65);
+        }
+
+        .modal {
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+            min-height: 300px;
+        }
+
+        .modal-media {
+            background: var(--bg-panel);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .modal-media img {
+            max-width: 100%;
+            max-height: 78vh;
+            width: auto;
+            height: auto;
+            display: block;
+        }
+
+        .modal-info {
+            padding: 1rem 1rem 1.25rem;
+        }
+
+        .modal-close {
+            float: right;
+            border: 1px solid var(--border-color);
+            background: var(--bg-panel-alt);
+            color: var(--text-primary);
+            font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+            font-size: 0.75rem;
+            padding: 0.3rem 0.55rem;
+            cursor: pointer;
+        }
+
+        .modal-close:hover { color: var(--accent); border-color: var(--accent); }
+
+        .modal-info h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            padding-right: 3rem;
+        }
+
+        .meta {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            margin-bottom: 1rem;
+        }
+
+        .meta td {
+            padding: 0.45rem 0.4rem 0.45rem 0;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: top;
+            color: var(--text-dim);
+        }
+
+        .meta td:first-child {
+            width: 7rem;
+            font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+            font-size: 0.75rem;
+            color: var(--text-faint);
+            text-transform: lowercase;
+        }
+
+        .meta tr:last-child td { border-bottom: none; }
+
+        .modal-links {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .modal-links a {
+            font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+            font-size: 0.8rem;
+            padding: 0.45rem 0.7rem;
+            border: 1px solid var(--border-color);
+            background: var(--bg-panel-alt);
+        }
+
+        .info-sections {
+            margin-top: 3rem;
+            display: grid;
+            gap: 2rem;
+        }
+
+        .info-sections section {
+            border-top: 1px solid var(--border-color);
+            padding-top: 1.5rem;
+        }
+
+        .info-sections h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .info-sections p, .info-sections li, .info-sections dd {
+            color: var(--text-dim);
+            font-size: 0.98rem;
+        }
+
+        .info-sections p { margin-bottom: 0.9rem; }
+
+        .info-sections ul {
+            list-style: none;
+            display: grid;
+            gap: 0.55rem;
+        }
+
+        .info-sections li {
+            padding-left: 1.25rem;
+            position: relative;
+        }
+
+        .info-sections li::before {
+            content: '::';
+            position: absolute;
+            left: 0;
+            font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+            color: var(--accent);
+            opacity: 0.7;
+        }
+
+        .info-sections dl {
+            display: grid;
+            grid-template-columns: minmax(140px, 220px) 1fr;
+            gap: 0.5rem 1rem;
+        }
+
+        .info-sections dt {
+            font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+            font-size: 0.78rem;
+            color: var(--text-faint);
+            text-transform: lowercase;
+        }
+
+        .info-sections dd { margin: 0; }
+
+        .info-sections code {
+            font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+            font-size: 0.85em;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            padding: 0.1rem 0.35rem;
+        }
+
+        noscript .noscript-note {
+            display: block;
+            margin: 1rem 0;
+            padding: 0.8rem 1rem;
+            border: 1px solid var(--border-color);
+            background: var(--bg-panel);
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        footer {
+            margin-top: 4rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+            color: var(--text-faint);
+        }
+
+        #theme-toggle {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+            font-size: 0.75rem;
+            background: var(--bg-panel-alt);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 0.35rem 0.7rem;
+            cursor: pointer;
+            z-index: 5;
+        }
+
+        @media (max-width: 860px) {
+            .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .modal { grid-template-columns: 1fr; }
+            .modal-media { border-right: none; border-bottom: 1px solid var(--border-color); }
+        }
+
+        @media (max-width: 560px) {
+            .controls { grid-template-columns: 1fr; }
+            .status { margin-left: 0; width: 100%; }
+            .info-sections dl { grid-template-columns: 1fr; gap: 0.2rem; }
+            .info-sections dd { margin-bottom: 0.6rem; }
+        }
+    </style>
+</head>
+
+<body>
+    <button id="theme-toggle" type="button">dark</button>
+
+    <div class="wrap">
+        <nav>
+            <a href="/index.html" target="main-frame">home</a>
+            <span class="sep">::</span>
+            <a href="/blog/index.html">blog</a>
+            <span class="sep">::</span>
+            <a href="/apps/index.html">apps</a>
+        </nav>
+
+        <main id="main-content">
+            <h1>Waifu Image Browser</h1>
+            <p class="tagline">A small image browser powered by the <a href="https://waifu-api-docs.vercel.app/" target="_blank" rel="noopener">Waifu API</a>. Filter anime images by tags, NSFW mode, order, and orientation, then open any result for source, artist, size, and tag details.</p>
+            <noscript>
+                <p class="noscript-note">This image browser needs JavaScript to fetch images from the Waifu API. You can still visit the <a href="https://waifu-api-eosin.vercel.app/" target="_blank" rel="noopener">Waifu website</a> or read the <a href="https://waifu-api-docs.vercel.app/" target="_blank" rel="noopener">Waifu API docs</a>.</p>
+            </noscript>
+
+        <section class="panel" aria-label="Browse controls">
+            <div class="controls">
+                <div class="control">
+                    <label for="nsfw-mode">nsfw mode</label>
+                    <select id="nsfw-mode">
+                        <option value="False" selected>sfw only</option>
+                        <option value="True">nsfw only</option>
+                        <option value="All">all</option>
+                    </select>
+                </div>
+                <div class="control">
+                    <label for="order-by">order</label>
+                    <select id="order-by">
+                        <option value="Random" selected>random</option>
+                        <option value="UploadedAt">newest</option>
+                        <option value="Favorites">favorites</option>
+                    </select>
+                </div>
+                <div class="control">
+                    <label for="page-size">page size</label>
+                    <select id="page-size">
+                        <option value="12">12</option>
+                        <option value="24" selected>24</option>
+                        <option value="30">30</option>
+                    </select>
+                </div>
+                <div class="control">
+                    <label for="orientation">orientation</label>
+                    <select id="orientation">
+                        <option value="" selected>any</option>
+                        <option value="Portrait">portrait</option>
+                        <option value="Landscape">landscape</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="btn primary" id="apply-btn" type="button">apply filters</button>
+                <button class="btn" id="random-btn" type="button">randomize</button>
+                <button class="btn" id="refresh-btn" type="button">refresh</button>
+                <button class="btn" id="clear-tags-btn" type="button">clear tags</button>
+                <div class="status" id="status">loading tags...</div>
+            </div>
+
+            <div class="tags-wrap">
+                <div class="tags-head">
+                    <span>include tags</span>
+                    <span id="selected-tags-count">0 selected</span>
+                </div>
+                <div class="tag-chips" id="tag-chips" aria-label="Tag filters"></div>
+            </div>
+        </section>
+
+        <div id="grid" class="grid" aria-live="polite"></div>
+        <div id="empty" class="empty" hidden>No images found for these filters.</div>
+        <div class="load-more-wrap">
+            <button class="btn" id="load-more-btn" type="button" hidden>load more</button>
+        </div>
+
+        <div class="info-sections" aria-label="About this tool">
+            <section>
+                <h2>About this image browser</h2>
+                <p>Waifu Image Browser is a client-side web tool on korrykatti.github.io for browsing anime images from the public <a href="https://waifu-api-eosin.vercel.app/" target="_blank" rel="noopener">Waifu API</a>. It runs in your browser, sends filter requests directly to the API, and displays the returned image results.</p>
+                <p>Use it to discover anime illustrations by tag, switch between SFW/NSFW/all modes, sort by random/newest/favorites, and inspect image metadata such as artist, source URL, dimensions, and tags.</p>
+            </section>
+
+            <section>
+                <h2>Available filters</h2>
+                <dl>
+                    <dt>NSFW mode</dt>
+                    <dd>Choose SFW only, NSFW only, or all images using the API's <code>IsNsfw</code> filter.</dd>
+                    <dt>Order</dt>
+                    <dd>Sort results by <code>Random</code>, <code>UploadedAt</code> (newest), or <code>Favorites</code>.</dd>
+                    <dt>Orientation</dt>
+                    <dd>Filter by any orientation, portrait, or landscape.</dd>
+                    <dt>Included tags</dt>
+                    <dd>Select one or more tags to narrow results. The browser sends selected tags as <code>IncludedTags</code> parameters.</dd>
+                    <dt>Page size</dt>
+                    <dd>Load 12, 24, or 30 images per request.</dd>
+                </dl>
+            </section>
+
+            <section>
+                <h2>Data source and attribution</h2>
+                <ul>
+                    <li><strong>API:</strong> <a href="https://waifu-api-eosin.vercel.app/" target="_blank" rel="noopener">Waifu API</a> / <a href="https://waifu-api-docs.vercel.app/" target="_blank" rel="noopener">documentation</a></li>
+                    <li><strong>Image metadata:</strong> Tags, artists, source links, dimensions, NSFW flag, and image URLs are provided by API responses.</li>
+                    <li><strong>Attribution:</strong> Images belong to their respective artists. Use the image detail view to check source and artist information when available.</li>
+                </ul>
+            </section>
+        </div>
+        </main>
+
+        <footer>
+            <span>powered by <a href="https://waifu-api-eosin.vercel.app/" target="_blank" rel="noopener">waifu api</a></span>
+            <span>images belong to their respective artists</span>
+        </footer>
+    </div>
+
+    <dialog id="image-dialog">
+        <div class="modal">
+            <div class="modal-media">
+                <img id="dialog-image" src="" alt="">
+            </div>
+            <div class="modal-info">
+                <button class="modal-close" id="dialog-close" type="button">close</button>
+                <h2 id="dialog-title">image</h2>
+                <table class="meta">
+                    <tr><td>tags</td><td id="dialog-tags"></td></tr>
+                    <tr><td>artist</td><td id="dialog-artist"></td></tr>
+                    <tr><td>size</td><td id="dialog-size"></td></tr>
+                    <tr><td>nsfw</td><td id="dialog-nsfw"></td></tr>
+                    <tr><td>source</td><td id="dialog-source"></td></tr>
+                </table>
+                <div class="modal-links">
+                    <a id="dialog-open" href="#" target="_blank" rel="noopener">open image</a>
+                    <a id="dialog-source-link" href="#" target="_blank" rel="noopener" hidden>open source</a>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <script>
+        (function () {
+            const API_BASE = 'https://waifu-cdn.waifu-api.workers.dev';
+            const grid = document.getElementById('grid');
+            const empty = document.getElementById('empty');
+            const statusEl = document.getElementById('status');
+            const loadMoreBtn = document.getElementById('load-more-btn');
+            const tagChips = document.getElementById('tag-chips');
+            const selectedTagsCount = document.getElementById('selected-tags-count');
+            const nsfwMode = document.getElementById('nsfw-mode');
+            const orderBy = document.getElementById('order-by');
+            const pageSizeEl = document.getElementById('page-size');
+            const orientationEl = document.getElementById('orientation');
+            const applyBtn = document.getElementById('apply-btn');
+            const randomBtn = document.getElementById('random-btn');
+            const refreshBtn = document.getElementById('refresh-btn');
+            const clearTagsBtn = document.getElementById('clear-tags-btn');
+
+            const dialog = document.getElementById('image-dialog');
+            const dialogImage = document.getElementById('dialog-image');
+            const dialogTitle = document.getElementById('dialog-title');
+            const dialogTags = document.getElementById('dialog-tags');
+            const dialogArtist = document.getElementById('dialog-artist');
+            const dialogSize = document.getElementById('dialog-size');
+            const dialogNsfw = document.getElementById('dialog-nsfw');
+            const dialogSource = document.getElementById('dialog-source');
+            const dialogOpen = document.getElementById('dialog-open');
+            const dialogSourceLink = document.getElementById('dialog-source-link');
+            const dialogClose = document.getElementById('dialog-close');
+
+            const selectedTags = new Set();
+            let page = 1;
+            let hasNextPage = false;
+            let loading = false;
+            let controller = null;
+
+            function setStatus(text, isError) {
+                statusEl.textContent = text;
+                statusEl.classList.toggle('error', !!isError);
+            }
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function updateSelectedTagsCount() {
+                selectedTagsCount.textContent = selectedTags.size + ' selected';
+            }
+
+            async function fetchJson(url, signal) {
+                const res = await fetch(url, {
+                    headers: { 'Accept': 'application/json' },
+                    signal: signal
+                });
+                if (!res.ok) {
+                    let detail = 'Request failed (' + res.status + ')';
+                    try {
+                        const data = await res.json();
+                        if (data && data.detail) detail = data.detail;
+                    } catch (e) {}
+                    throw new Error(detail);
+                }
+                return res.json();
+            }
+
+            function buildImagesUrl(targetPage, bustCache) {
+                const params = new URLSearchParams();
+                params.set('Page', String(targetPage));
+                params.set('PageSize', pageSizeEl.value);
+                params.set('IsNsfw', nsfwMode.value);
+                params.set('OrderBy', orderBy.value);
+                if (orientationEl.value) params.set('Orientation', orientationEl.value);
+                selectedTags.forEach(function (slug) {
+                    params.append('IncludedTags', slug);
+                });
+                if (bustCache) params.set('_', String(Date.now()));
+                return API_BASE + '/images?' + params.toString();
+            }
+
+            function renderTags(tags) {
+                tagChips.innerHTML = '';
+                tags.forEach(function (tag) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'tag-chip';
+                    btn.textContent = tag.slug;
+                    btn.title = tag.description || tag.name;
+                    btn.setAttribute('aria-pressed', selectedTags.has(tag.slug) ? 'true' : 'false');
+                    btn.addEventListener('click', function () {
+                        if (selectedTags.has(tag.slug)) {
+                            selectedTags.delete(tag.slug);
+                            btn.setAttribute('aria-pressed', 'false');
+                        } else {
+                            selectedTags.add(tag.slug);
+                            btn.setAttribute('aria-pressed', 'true');
+                        }
+                        updateSelectedTagsCount();
+                    });
+                    tagChips.appendChild(btn);
+                });
+            }
+
+            async function loadTags() {
+                try {
+                    const data = await fetchJson(API_BASE + '/tags?PageSize=100');
+                    const items = Array.isArray(data.items) ? data.items.slice() : [];
+                    items.sort(function (a, b) { return a.name.localeCompare(b.name); });
+                    renderTags(items);
+                    setStatus('ready');
+                } catch (err) {
+                    setStatus('could not load tags', true);
+                    tagChips.innerHTML = '<span style="color:var(--text-faint);font-size:0.8rem;">Tag filters unavailable. Browsing still works.</span>';
+                }
+            }
+
+            function imageCard(image) {
+                const tags = Array.isArray(image.tags) ? image.tags.map(function (t) { return t.name; }).join(', ') : '';
+                const card = document.createElement('article');
+                card.className = 'card';
+                card.tabIndex = 0;
+                card.setAttribute('role', 'button');
+                card.setAttribute('aria-label', 'Open image ' + image.id);
+                card.innerHTML =
+                    '<div class="thumb"><img loading="lazy" src="' + escapeHtml(image.url) + '" alt="Image ' + escapeHtml(image.id) + '"></div>' +
+                    '<div class="card-body">' +
+                        '<div class="card-id">#' + escapeHtml(image.id) + (image.isAnimated ? ' · animated' : '') + '</div>' +
+                        '<div class="card-tags">' + escapeHtml(tags || 'no tags') + '</div>' +
+                    '</div>';
+                function open() { openDialog(image); }
+                card.addEventListener('click', open);
+                card.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        open();
+                    }
+                });
+                return card;
+            }
+
+            function openDialog(image) {
+                const tags = Array.isArray(image.tags) ? image.tags.map(function (t) { return t.name; }).join(', ') : 'none';
+                const artists = Array.isArray(image.artists) && image.artists.length
+                    ? image.artists.map(function (a) { return a.name; }).join(', ')
+                    : 'unknown';
+                const source = image.source ? String(image.source) : '';
+
+                dialogImage.src = image.url;
+                dialogImage.alt = 'Image ' + image.id;
+                dialogTitle.textContent = 'image #' + image.id;
+                dialogTags.textContent = tags;
+                dialogArtist.textContent = artists;
+                dialogSize.textContent = image.width + ' × ' + image.height + (image.byteSize ? ' · ' + Math.round(image.byteSize / 1024) + ' KB' : '');
+                dialogNsfw.textContent = image.isNsfw ? 'yes' : 'no';
+                dialogSource.textContent = source || 'none';
+                dialogOpen.href = image.url;
+
+                if (source) {
+                    dialogSourceLink.href = source;
+                    dialogSourceLink.hidden = false;
+                } else {
+                    dialogSourceLink.hidden = true;
+                    dialogSourceLink.removeAttribute('href');
+                }
+
+                if (typeof dialog.showModal === 'function') {
+                    dialog.showModal();
+                } else {
+                    window.open(image.url, '_blank', 'noopener');
+                }
+            }
+
+            async function loadImages(opts) {
+                const reset = opts && opts.reset;
+                if (reset) {
+                    if (controller) controller.abort();
+                } else if (loading) {
+                    return;
+                }
+
+                controller = new AbortController();
+                const signal = controller.signal;
+                loading = true;
+                loadMoreBtn.hidden = true;
+                setStatus(reset ? 'loading images...' : 'loading more...');
+
+                if (reset) {
+                    page = 1;
+                    grid.innerHTML = '';
+                    empty.hidden = true;
+                    empty.textContent = 'No images found for these filters.';
+                }
+
+                try {
+                    const data = await fetchJson(buildImagesUrl(page, !!reset), signal);
+                    if (signal.aborted) return;
+                    const items = Array.isArray(data.items) ? data.items : [];
+                    hasNextPage = !!data.hasNextPage;
+
+                    items.forEach(function (image) {
+                        grid.appendChild(imageCard(image));
+                    });
+
+                    empty.hidden = grid.children.length > 0;
+                    loadMoreBtn.hidden = !hasNextPage;
+                    setStatus(items.length ? ('showing ' + grid.children.length + ' image' + (grid.children.length === 1 ? '' : 's')) : 'no results');
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                    if (reset) {
+                        empty.hidden = grid.children.length > 0;
+                        if (grid.children.length === 0) {
+                            empty.textContent = 'Could not load images. ' + err.message;
+                        }
+                    }
+                    setStatus(err.message || 'failed to load images', true);
+                } finally {
+                    if (controller && controller.signal === signal) {
+                        loading = false;
+                    }
+                }
+            }
+
+            applyBtn.addEventListener('click', function () { loadImages({ reset: true }); });
+            randomBtn.addEventListener('click', function () {
+                orderBy.value = 'Random';
+                loadImages({ reset: true });
+            });
+            refreshBtn.addEventListener('click', function () {
+                loadImages({ reset: true });
+            });
+            clearTagsBtn.addEventListener('click', function () {
+                selectedTags.clear();
+                tagChips.querySelectorAll('.tag-chip').forEach(function (btn) {
+                    btn.setAttribute('aria-pressed', 'false');
+                });
+                updateSelectedTagsCount();
+            });
+            loadMoreBtn.addEventListener('click', function () {
+                if (!hasNextPage || loading) return;
+                page += 1;
+                loadImages({ reset: false });
+            });
+
+            dialogClose.addEventListener('click', function () { dialog.close(); });
+            dialog.addEventListener('click', function (e) {
+                if (e.target === dialog) dialog.close();
+            });
+
+            updateSelectedTagsCount();
+            loadTags();
+            loadImages({ reset: true });
+        })();
+    </script>
+
+    <script>
+        (function () {
+            const btn = document.getElementById('theme-toggle');
+            const KEY = 'preferred-theme';
+
+            function isDark() {
+                return document.body.classList.contains('dark-mode');
+            }
+
+            function apply(next) {
+                document.body.classList.toggle('dark-mode', next);
+                btn.textContent = next ? 'light' : 'dark';
+                try { localStorage.setItem(KEY, next ? 'dark' : 'light'); } catch (e) {}
+            }
+
+            btn.addEventListener('click', function () { apply(!isDark()); });
+
+            let stored = null;
+            try { stored = localStorage.getItem(KEY); } catch (e) {}
+            const prefersDark = window.matchMedia
+                && window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+            apply(stored ? stored === 'dark' : prefersDark);
+
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
+                let picked = null;
+                try { picked = localStorage.getItem(KEY); } catch (er) {}
+                if (!picked) apply(e.matches);
+            });
+        })();
+    </script>
+</body>
+
+</html>
