@@ -53,8 +53,8 @@ h1, h2, h3, h4 {
 
 .post-meta {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    gap: 0.5rem;
     color: var(--dim);
     font-size: 0.85rem;
     margin-bottom: 4rem;
@@ -62,7 +62,12 @@ h1, h2, h3, h4 {
     border-bottom: 1px solid var(--border);
 }
 
-#theme-toggle-btn {
+.post-meta > :first-child {
+    margin-right: auto;
+}
+
+#theme-toggle-btn,
+.meta-toggle-btn {
     background: none;
     border: 1px solid var(--border);
     color: var(--dim);
@@ -72,7 +77,8 @@ h1, h2, h3, h4 {
     font-size: 0.75rem;
 }
 
-#theme-toggle-btn:hover {
+#theme-toggle-btn:hover,
+.meta-toggle-btn:hover {
     color: var(--fg);
     border-color: var(--fg);
 }

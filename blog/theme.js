@@ -27,6 +27,9 @@
     initTheme();
 
     // Bionic Reading
+    const BIONIC_KEY = 'bionic-reading';
+    const postContents = document.querySelectorAll('.post-content');
+
     function applyBionicReading(element) {
         const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, null, false);
         const nodes = [];
@@ -65,6 +68,46 @@
         });
     }
 
-    const postContents = document.querySelectorAll('.post-content');
-    postContents.forEach(applyBionicReading);
+    function removeBionicReading(element) {
+        element.querySelectorAll('.b-letter').forEach(span => {
+            span.replaceWith(document.createTextNode(span.textContent));
+        });
+        element.normalize();
+    }
+
+    function setBionicReading(enabled) {
+        postContents.forEach(enabled ? applyBionicReading : removeBionicReading);
+        try { localStorage.setItem(BIONIC_KEY, enabled ? 'on' : 'off'); } catch (e) {}
+        if (bionicBtn) bionicBtn.textContent = enabled ? 'bionic: on' : 'bionic: off';
+    }
+
+    let bionicBtn = null;
+    if (postContents.length > 0) {
+        bionicBtn = document.getElementById('bionic-toggle-btn');
+        if (!bionicBtn) {
+            bionicBtn = document.createElement('button');
+            bionicBtn.id = 'bionic-toggle-btn';
+            bionicBtn.type = 'button';
+            bionicBtn.className = 'meta-toggle-btn';
+            if (btn) {
+                btn.classList.add('meta-toggle-btn');
+                btn.insertAdjacentElement('afterend', bionicBtn);
+            } else {
+                const meta = document.querySelector('.post-meta');
+                if (meta) meta.appendChild(bionicBtn);
+            }
+        }
+
+        bionicBtn.addEventListener('click', () => {
+            let stored = null;
+            try { stored = localStorage.getItem(BIONIC_KEY); } catch (e) {}
+            const enabled = stored ? stored === 'on' : true;
+            setBionicReading(!enabled);
+        });
+
+        let storedBionic = null;
+        try { storedBionic = localStorage.getItem(BIONIC_KEY); } catch (e) {}
+        const bionicEnabled = storedBionic ? storedBionic === 'on' : true;
+        setBionicReading(bionicEnabled);
+    }
 })();
