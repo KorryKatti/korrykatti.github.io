@@ -1,5 +1,15 @@
-
 /Pacify.v2024.04.08.Multiplayer
-apps/ollam_ui/rend_backend/__pycache__/executor.cpython-314.pyc
-apps/ollam_ui/rend_backend/__pycache__/schemas.cpython-314.pyc
-apps/ollam_ui/rend_backend/__pycache__/utils.cpython-314.pyc
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.ruff_cache/
+.pytest_cache/
+.env
+.env.*
+
+# PyScript
+.venv-pyscript/

@@ -15,376 +15,115 @@
   <meta name="twitter:description" content="if life doesn't kill me ,nostalgia will">
   <meta name="twitter:image" content="https://korrykatti.github.io/assets/img/main-image.png">
   <link rel="icon" href="assets/img/icon.jpeg">
+  <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="index.css">
   <script defer src="/assets/js/umami.js" data-host-url="https://cloud.umami.is" data-website-id="ed2f6a6a-1a9a-4f71-a203-c633f8833e5c"></script>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html, body {
-      min-height: 100%;
-      width: 100%;
-      background: #000;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    }
-
-    .stage {
-      position: relative;
-      display: grid;
-      grid-template-columns: minmax(260px, 340px) minmax(0, 1fr) minmax(300px, 420px);
-      grid-template-rows: auto 1fr auto auto;
-      grid-template-areas:
-        "links  .       activity"
-        "links  .       about"
-        ".      visitor recent"
-        "footer footer  footer";
-      gap: 1rem;
-      width: 100%;
-      min-height: 100vh;
-      min-height: 100dvh;
-      padding: 1.5rem 1.5rem 0;
-      overflow-x: clip;
-    }
-
-    /* Background video */
-    .bg-video {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      z-index: 0;
-    }
-
-    /* Overlay layer above video */
-    .overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-    }
-
-    .overlay img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .links-panel,
-    .activity-panel,
-    .recent-panel,
-    .about-panel,
-    .visitor-counter,
-    .footer-bar {
-      position: relative;
-      z-index: 2;
-      min-width: 0;
-    }
-
-    /* Links panel on left */
-    .links-panel {
-      grid-area: links;
-      align-self: center;
-      color: #fff;
-      background: rgba(0, 0, 0, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 1.5rem;
-      backdrop-filter: blur(6px);
-      line-height: 1.6;
-    }
-    .links-panel h3 {
-      font-size: 0.95rem;
-      margin-bottom: 0.5rem;
-      opacity: 0.9;
-    }
-    .links-panel ul {
-      list-style: none;
-      margin-bottom: 1rem;
-    }
-    .links-panel ul:last-child {
-      margin-bottom: 0;
-    }
-    .links-panel a {
-      color: #fff;
-      text-decoration: underline;
-      text-underline-offset: 2px;
-    }
-    .links-panel a:hover {
-      opacity: 0.8;
-    }
-
-    /* Activity panel */
-    .activity-panel {
-      grid-area: activity;
-      align-self: start;
-      justify-self: end;
-      width: 100%;
-      max-width: 360px;
-      color: #fff;
-      background: rgba(0, 0, 0, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 1rem 1.25rem;
-      backdrop-filter: blur(6px);
-      line-height: 1.5;
-      font-size: 0.9rem;
-    }
-    .activity-panel #status-container {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    /* About me panel on right */
-    .about-panel {
-      grid-area: about;
-      align-self: center;
-      justify-self: end;
-      width: 100%;
-      max-width: 420px;
-      color: #fff;
-      background: rgba(0, 0, 0, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 1.5rem 1.5rem 1.25rem;
-      backdrop-filter: blur(6px);
-      line-height: 1.6;
-    }
-    .about-panel p {
-      margin-bottom: 0.75rem;
-    }
-    .about-panel p:last-of-type {
-      margin-bottom: 0;
-    }
-    .about-panel .muted {
-      font-size: 0.85rem;
-      opacity: 0.75;
-    }
-    .about-panel #quote-display {
-      margin-top: 1rem;
-      font-style: italic;
-      opacity: 0.85;
-      font-size: 0.95rem;
-    }
-
-    /* Recent posts panel */
-    .recent-panel {
-      grid-area: recent;
-      align-self: end;
-      justify-self: end;
-      width: 100%;
-      max-width: 320px;
-      max-height: min(240px, 35vh);
-      overflow-y: auto;
-      color: #fff;
-      background: rgba(0, 0, 0, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 1rem 1.25rem;
-      backdrop-filter: blur(6px);
-      line-height: 1.5;
-      font-size: 0.85rem;
-    }
-    .recent-panel h3 {
-      font-size: 0.9rem;
-      margin-bottom: 0.5rem;
-      opacity: 0.9;
-    }
-    .recent-panel ul {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-    }
-    .recent-panel li {
-      padding: 0.25rem 0;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-    }
-    .recent-panel li:last-child {
-      border-bottom: none;
-    }
-    .recent-panel a {
-      color: #fff;
-      text-decoration: none;
-    }
-    .recent-panel a:hover {
-      text-decoration: underline;
-    }
-
-    .visitor-counter {
-      grid-area: visitor;
-      align-self: end;
-      justify-self: center;
-      z-index: 4;
-    }
-    .visitor-counter img {
-      display: block;
-      max-width: 200px;
-      border: 1px solid rgba(255,255,255,0.3);
-      background: rgba(0,0,0,0.4);
-      padding: 4px;
-    }
-
-    .footer-bar {
-      grid-area: footer;
-      z-index: 3;
-      min-height: 40px;
-      margin: 0 -1.5rem;
-      padding: 6px 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 1rem;
-      flex-wrap: wrap;
-      background: rgba(0, 0, 0, 0.55);
-      color: #fff;
-      font-size: 11px;
-      letter-spacing: 0.02em;
-      backdrop-filter: blur(4px);
-    }
-    .footer-bar span, .footer-bar div {
-      opacity: 0.9;
-    }
-
-    @media (max-width: 960px), (max-height: 700px) {
-      .stage {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto;
-        grid-template-areas:
-          "activity"
-          "links"
-          "about"
-          "recent"
-          "visitor"
-          "footer";
-        gap: 1rem;
-        padding: 1rem 1rem 0;
-        min-height: 100dvh;
-      }
-      .links-panel,
-      .activity-panel,
-      .recent-panel,
-      .about-panel,
-      .visitor-counter {
-        justify-self: center;
-        align-self: stretch;
-        width: min(560px, 100%);
-        max-width: 560px;
-      }
-      .recent-panel {
-        max-height: 220px;
-      }
-      .footer-bar {
-        margin: 0 -1rem;
-      }
-    }
-
-    @media (max-width: 600px) {
-      .links-panel,
-      .activity-panel,
-      .recent-panel,
-      .about-panel {
-        width: 100%;
-        max-width: 100%;
-        padding: 0.85rem 1rem;
-        font-size: 0.88rem;
-      }
-      .recent-panel {
-        max-height: 160px;
-      }
-      .footer-bar {
-        font-size: 10px;
-        gap: 0.5rem;
-        padding: 6px 0.5rem;
-      }
-      .activity-panel img {
-        width: 72px !important;
-        height: 72px !important;
-      }
-    }
-
-  </style>
 </head>
 <body>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('preferred-theme');
+        var dark = saved ? saved === 'dark'
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.body.classList.add('dark-mode');
+      } catch (e) {}
+    })();
+  </script>
+
   <div class="stage">
-    <!-- Background: horizontal video from assets/media -->
-    <video class="bg-video" autoplay muted loop playsinline>
-      <source src="assets/media/horizontal.mp4" type="video/mp4">
-      Your browser does not support the video tag.
-    </video>
+    <main class="profile">
+      <header class="identity">
+        <h1>korry<span class="dot">.</span></h1>
+        <p class="tagline">if life doesn't kill me, nostalgia will. <a class="tagline-link" href="/guestbook/">| guestbook</a></p>
+        <p class="latest-post">latest post : <a id="latest-post-link" href="/blog/posts/2026-09-15-tiramisu-and-other-things.html">tiramisu and other things</a></p>
+        <p class="intro">hello, i'm korry. welcome to my site. do have a look around.</p>
+      </header>
 
-    <!-- Layer above: looking.png from same folder (assets/media) -->
-    <div class="overlay" aria-hidden="true">
-      <img src="assets/media/8a11d5cffab4e1aa15fff9b5465df18d-removebg-preview(1)_waifu2x_art_scale.png" alt="Overlay graphic">
+      <div class="panels">
+        <details class="panel">
+          <summary>about</summary>
+          <div class="panel-body">
+            <p>cs undergrad, still studying.</p>
+            <p>i maintain <a href="https://waifu.2652589.xyz/" target="_blank" rel="noopener">waifu-api</a>, a free anime image api.</p>
+            <p class="domain-note">the domain is 2652589.xyz, mostly because it's one digit off from those digits of π (2653589), and partly because it was cheap.</p>
+          </div>
+        </details>
+
+        <details class="panel">
+          <summary>now</summary>
+          <div class="panel-body">
+            <div id="status-container">fetching status...</div>
+            <div id="quote-display"></div>
+          </div>
+        </details>
+
+        <details class="panel">
+          <summary>posts</summary>
+          <div class="panel-body">
+            <ul id="blog-mini-stream" class="panel-list">
+              <li class="muted">loading...</li>
+            </ul>
+            <p class="panel-links"><a href="/blog/index.html">all posts</a> / <a href="/rss.xml">rss</a></p>
+          </div>
+        </details>
+
+        <details class="panel">
+          <summary>projects</summary>
+          <div class="panel-body">
+            <ul class="panel-list">
+              <li><a href="/projects/ektara/">ektara</a></li>
+              <li><a href="/projects/franz-hermann/">franz hermann</a></li>
+              <li><a href="https://github.com/korrykatti/precious" target="_blank" rel="noopener">precious</a></li>
+              <li><a href="https://github.com/korrykatti/Thunder" target="_blank" rel="noopener">thunder</a></li>
+              <li><a href="https://github.com/korrykatti/minimal_blog" target="_blank" rel="noopener">minimal_blog</a></li>
+              <li><a href="https://github.com/korrykatti/game" target="_blank" rel="noopener">game</a></li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="panel">
+          <summary>creations</summary>
+          <div class="panel-body">
+            <ul class="panel-list">
+              <li><a href="https://korrykatti.pythonanywhere.com/" target="_blank" rel="noopener">image board</a></li>
+              <li><a href="/apps/index.html">small apps</a></li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="panel">
+          <summary>social</summary>
+          <div class="panel-body">
+            <ul class="panel-list">
+              <li><a href="https://x.com/dunkelkron" target="_blank" rel="noopener">x / dunkelkron</a></li>
+              <li><a href="https://github.com/korrykatti" target="_blank" rel="noopener">github / korrykatti</a></li>
+              <li><a href="/guestbook/">guestbook</a></li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </main>
+
+    <div class="portrait">
+      <img src="assets/img/character.png" alt="i actually prefer miku" onerror="this.parentElement.remove()">
     </div>
 
-    <!-- Links (left side) -->
-    <div class="links-panel">
-      <h3>social</h3>
-      <ul>
-        <li><a href="https://x.com/dunkelkron" target="_blank" rel="noopener">x / dunkelkron</a></li>
-        <li><a href="https://github.com/korrykatti" target="_blank" rel="noopener">github / korrykatti</a></li>
-      </ul>
-      <h3>content</h3>
-      <ul>
-        <li><a href="/blog/index.html">blog</a></li>
-        <li><a href="/rss.xml">rss</a></li>
-        <li><a href="/guestbook/">guestbook</a></li>
-      </ul>
-      <h3>creations</h3>
-      <ul>
-        <li><a href="https://korrykatti.pythonanywhere.com/" target="_blank" rel="noopener">image board</a></li>
-        <li><a href="/apps/index.html">small apps</a></li>
-      </ul>
-      <h3>projects</h3>
-      <ul>
-        <li><a href="/projects/ektara/">ektara</a></li>
-        <li><a href="/projects/franz-hermann/">franz hermann</a></li>
-        <li><a href="https://github.com/korrykatti/precious" target="_blank" rel="noopener">precious</a></li>
-        <li><a href="https://github.com/korrykatti/Thunder" target="_blank" rel="noopener">thunder</a></li>
-        <li><a href="https://github.com/korrykatti/minimal_blog" target="_blank" rel="noopener">minimal_blog</a></li>
-        <li><a href="https://github.com/korrykatti/game" target="_blank" rel="noopener">game</a></li>
-      </ul>
-    </div>
-
-    <!-- Activity box -->
-    <div class="activity-panel">
-      <div style="font-size: 0.75rem; opacity: 0.7; margin-bottom: 0.35rem; letter-spacing: 0.05em;">CURRENT ACTIVITY</div>
-      <div id="status-container">fetching status...</div>
-    </div>
-
-    <!-- Recent posts -->
-    <div class="recent-panel">
-      <h3>recent posts</h3>
-      <ul id="blog-mini-stream" class="recent-list">
-        <li style="opacity:0.6;">loading...</li>
-      </ul>
-    </div>
-
-    <!-- Visitor counter -->
-    <div class="visitor-counter">
-      <img src="https://mayu.due.moe/get/@korrykatti?theme=lain&padding=6" alt="visitor counter">
-    </div>
-
-    <!-- About me (right side) -->
-    <div class="about-panel">
-      <p>hello, korry here. currently in college, learning, and building.</p>
-      <p class="muted">this site is a collection of my work and stuff i think are cool. forever a work in progress.</p>
-      <p class="muted"><strong>it lives at 2652589.xyz, mostly because it's one digit off from those digits of π (2653589), and partly because it was cheap.</strong></p>
-      <div id="quote-display"></div>
-    </div>
-
-    <footer class="footer-bar">
-      <div id="wakatime-display">telemetry_off</div>
-      <span>::</span>
-      <div id="github-display">signal_lost</div>
-      <span>::</span>
-      <div id="last-updated">...</div>
+    <footer class="site-footer">
+      <span id="uptime-display"></span>
+      <span class="sep" aria-hidden="true">/</span>
+      <span id="wakatime-display">telemetry_off</span>
+      <span class="sep" aria-hidden="true">/</span>
+      <span id="github-display">signal_lost</span>
+      <span class="sep" aria-hidden="true">/</span>
+      <span id="last-updated">...</span>
+      <button id="theme-toggle-btn" type="button" aria-label="toggle theme">dark</button>
+      <span class="visitor-counter">
+        <img src="https://mayu.due.moe/get/@korrykatti?theme=lain&padding=6" alt="visitor counter">
+      </span>
     </footer>
   </div>
+
   <script src="assets/js/main.js"></script>
 </body>
 </html>

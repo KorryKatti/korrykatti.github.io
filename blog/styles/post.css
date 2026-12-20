@@ -1,18 +1,18 @@
 :root {
-    --bg: #ffffff;
-    --fg: #000000;
-    --dim: #666666;
-    --border: #eeeeee;
-    --accent: #0033cc;
+    --bg: #f3f2ef;
+    --fg: #1d1c1b;
+    --dim: #55524e;
+    --border: #dedbd6;
+    --accent: #FF6600;
     --font: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
 }
 
 body.dark-mode {
-    --bg: #000000;
-    --fg: #ffffff;
-    --dim: #888888;
-    --border: #222222;
-    --accent: #3399ff;
+    --bg: #16171a;
+    --fg: #eceae6;
+    --dim: #a9a5a0;
+    --border: #2e3035;
+    --accent: #FF7A1A;
 }
 
 * {

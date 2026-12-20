@@ -30,6 +30,8 @@
 
     <link rel="icon" href="/assets/img/icon.jpeg">
     <script defer src="/assets/js/umami.js" data-host-url="https://cloud.umami.is" data-website-id="ed2f6a6a-1a9a-4f71-a203-c633f8833e5c"></script>
+    <link rel="stylesheet" href="https://pyscript.net/releases/2026.7.3/core.css">
+    <script type="module" src="https://pyscript.net/releases/2026.7.3/core.js"></script>
 
     <script type="application/ld+json">
     {
@@ -617,7 +619,7 @@
             <h1>Waifu Image Browser</h1>
             <p class="tagline">A small image browser powered by the <a href="https://waifu-api-docs.vercel.app/" target="_blank" rel="noopener">Waifu API</a>. Filter anime images by tags, NSFW mode, order, and orientation, then open any result for source, artist, size, and tag details.</p>
             <noscript>
-                <p class="noscript-note">This image browser needs JavaScript to fetch images from the Waifu API. You can still visit the <a href="https://waifu-api-eosin.vercel.app/" target="_blank" rel="noopener">Waifu website</a> or read the <a href="https://waifu-api-docs.vercel.app/" target="_blank" rel="noopener">Waifu API docs</a>.</p>
+                <p class="noscript-note">This image browser needs JavaScript and WebAssembly to fetch images from the Waifu API. You can still visit the <a href="https://waifu-api-eosin.vercel.app/" target="_blank" rel="noopener">Waifu website</a> or read the <a href="https://waifu-api-docs.vercel.app/" target="_blank" rel="noopener">Waifu API docs</a>.</p>
             </noscript>
 
         <section class="panel" aria-label="Browse controls">
@@ -683,6 +685,7 @@
             <section>
                 <h2>About this image browser</h2>
                 <p>Waifu Image Browser is a client-side web tool on korrykatti.github.io for browsing anime images from the public <a href="https://waifu-api-eosin.vercel.app/" target="_blank" rel="noopener">Waifu API</a>. It runs in your browser, sends filter requests directly to the API, and displays the returned image results.</p>
+                <p>The browsing logic is written in Python and runs in your browser on MicroPython, compiled to WebAssembly and loaded with PyScript.</p>
                 <p>Use it to discover anime illustrations by tag, switch between SFW/NSFW/all modes, sort by random/newest/favorites, and inspect image metadata such as artist, source URL, dimensions, and tags.</p>
             </section>
 
@@ -742,262 +745,19 @@
         </div>
     </dialog>
 
+    <script type="mpy" src="main.py"></script>
+
     <script>
-        (function () {
-            const API_BASE = 'https://waifu-cdn.waifu-api.workers.dev';
-            const grid = document.getElementById('grid');
-            const empty = document.getElementById('empty');
-            const statusEl = document.getElementById('status');
-            const loadMoreBtn = document.getElementById('load-more-btn');
-            const tagChips = document.getElementById('tag-chips');
-            const selectedTagsCount = document.getElementById('selected-tags-count');
-            const nsfwMode = document.getElementById('nsfw-mode');
-            const orderBy = document.getElementById('order-by');
-            const pageSizeEl = document.getElementById('page-size');
-            const orientationEl = document.getElementById('orientation');
-            const applyBtn = document.getElementById('apply-btn');
-            const randomBtn = document.getElementById('random-btn');
-            const refreshBtn = document.getElementById('refresh-btn');
-            const clearTagsBtn = document.getElementById('clear-tags-btn');
-
-            const dialog = document.getElementById('image-dialog');
-            const dialogImage = document.getElementById('dialog-image');
-            const dialogTitle = document.getElementById('dialog-title');
-            const dialogTags = document.getElementById('dialog-tags');
-            const dialogArtist = document.getElementById('dialog-artist');
-            const dialogSize = document.getElementById('dialog-size');
-            const dialogNsfw = document.getElementById('dialog-nsfw');
-            const dialogSource = document.getElementById('dialog-source');
-            const dialogOpen = document.getElementById('dialog-open');
-            const dialogSourceLink = document.getElementById('dialog-source-link');
-            const dialogClose = document.getElementById('dialog-close');
-
-            const selectedTags = new Set();
-            let page = 1;
-            let hasNextPage = false;
-            let loading = false;
-            let controller = null;
-
-            function setStatus(text, isError) {
-                statusEl.textContent = text;
-                statusEl.classList.toggle('error', !!isError);
-            }
-
-            function escapeHtml(str) {
-                return String(str)
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;')
-                    .replace(/'/g, '&#39;');
-            }
-
-            function updateSelectedTagsCount() {
-                selectedTagsCount.textContent = selectedTags.size + ' selected';
-            }
-
-            async function fetchJson(url, signal) {
-                const res = await fetch(url, {
-                    headers: { 'Accept': 'application/json' },
-                    signal: signal
-                });
-                if (!res.ok) {
-                    let detail = 'Request failed (' + res.status + ')';
-                    try {
-                        const data = await res.json();
-                        if (data && data.detail) detail = data.detail;
-                    } catch (e) {}
-                    throw new Error(detail);
+        window.addEventListener("load", function () {
+            setTimeout(function () {
+                if (window.waifuPythonReady) return;
+                var statusEl = document.getElementById("status");
+                if (statusEl) {
+                    statusEl.textContent = "python runtime did not load; check your network and reload";
+                    statusEl.classList.add("error");
                 }
-                return res.json();
-            }
-
-            function buildImagesUrl(targetPage, bustCache) {
-                const params = new URLSearchParams();
-                params.set('Page', String(targetPage));
-                params.set('PageSize', pageSizeEl.value);
-                params.set('IsNsfw', nsfwMode.value);
-                params.set('OrderBy', orderBy.value);
-                if (orientationEl.value) params.set('Orientation', orientationEl.value);
-                selectedTags.forEach(function (slug) {
-                    params.append('IncludedTags', slug);
-                });
-                if (bustCache) params.set('_', String(Date.now()));
-                return API_BASE + '/images?' + params.toString();
-            }
-
-            function renderTags(tags) {
-                tagChips.innerHTML = '';
-                tags.forEach(function (tag) {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'tag-chip';
-                    btn.textContent = tag.slug;
-                    btn.title = tag.description || tag.name;
-                    btn.setAttribute('aria-pressed', selectedTags.has(tag.slug) ? 'true' : 'false');
-                    btn.addEventListener('click', function () {
-                        if (selectedTags.has(tag.slug)) {
-                            selectedTags.delete(tag.slug);
-                            btn.setAttribute('aria-pressed', 'false');
-                        } else {
-                            selectedTags.add(tag.slug);
-                            btn.setAttribute('aria-pressed', 'true');
-                        }
-                        updateSelectedTagsCount();
-                    });
-                    tagChips.appendChild(btn);
-                });
-            }
-
-            async function loadTags() {
-                try {
-                    const data = await fetchJson(API_BASE + '/tags?PageSize=100');
-                    const items = Array.isArray(data.items) ? data.items.slice() : [];
-                    items.sort(function (a, b) { return a.name.localeCompare(b.name); });
-                    renderTags(items);
-                    setStatus('ready');
-                } catch (err) {
-                    setStatus('could not load tags', true);
-                    tagChips.innerHTML = '<span style="color:var(--text-faint);font-size:0.8rem;">Tag filters unavailable. Browsing still works.</span>';
-                }
-            }
-
-            function imageCard(image) {
-                const tags = Array.isArray(image.tags) ? image.tags.map(function (t) { return t.name; }).join(', ') : '';
-                const card = document.createElement('article');
-                card.className = 'card';
-                card.tabIndex = 0;
-                card.setAttribute('role', 'button');
-                card.setAttribute('aria-label', 'Open image ' + image.id);
-                card.innerHTML =
-                    '<div class="thumb"><img loading="lazy" src="' + escapeHtml(image.url) + '" alt="Image ' + escapeHtml(image.id) + '"></div>' +
-                    '<div class="card-body">' +
-                        '<div class="card-id">#' + escapeHtml(image.id) + (image.isAnimated ? ' · animated' : '') + '</div>' +
-                        '<div class="card-tags">' + escapeHtml(tags || 'no tags') + '</div>' +
-                    '</div>';
-                function open() { openDialog(image); }
-                card.addEventListener('click', open);
-                card.addEventListener('keydown', function (e) {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        open();
-                    }
-                });
-                return card;
-            }
-
-            function openDialog(image) {
-                const tags = Array.isArray(image.tags) ? image.tags.map(function (t) { return t.name; }).join(', ') : 'none';
-                const artists = Array.isArray(image.artists) && image.artists.length
-                    ? image.artists.map(function (a) { return a.name; }).join(', ')
-                    : 'unknown';
-                const source = image.source ? String(image.source) : '';
-
-                dialogImage.src = image.url;
-                dialogImage.alt = 'Image ' + image.id;
-                dialogTitle.textContent = 'image #' + image.id;
-                dialogTags.textContent = tags;
-                dialogArtist.textContent = artists;
-                dialogSize.textContent = image.width + ' × ' + image.height + (image.byteSize ? ' · ' + Math.round(image.byteSize / 1024) + ' KB' : '');
-                dialogNsfw.textContent = image.isNsfw ? 'yes' : 'no';
-                dialogSource.textContent = source || 'none';
-                dialogOpen.href = image.url;
-
-                if (source) {
-                    dialogSourceLink.href = source;
-                    dialogSourceLink.hidden = false;
-                } else {
-                    dialogSourceLink.hidden = true;
-                    dialogSourceLink.removeAttribute('href');
-                }
-
-                if (typeof dialog.showModal === 'function') {
-                    dialog.showModal();
-                } else {
-                    window.open(image.url, '_blank', 'noopener');
-                }
-            }
-
-            async function loadImages(opts) {
-                const reset = opts && opts.reset;
-                if (reset) {
-                    if (controller) controller.abort();
-                } else if (loading) {
-                    return;
-                }
-
-                controller = new AbortController();
-                const signal = controller.signal;
-                loading = true;
-                loadMoreBtn.hidden = true;
-                setStatus(reset ? 'loading images...' : 'loading more...');
-
-                if (reset) {
-                    page = 1;
-                    grid.innerHTML = '';
-                    empty.hidden = true;
-                    empty.textContent = 'No images found for these filters.';
-                }
-
-                try {
-                    const data = await fetchJson(buildImagesUrl(page, !!reset), signal);
-                    if (signal.aborted) return;
-                    const items = Array.isArray(data.items) ? data.items : [];
-                    hasNextPage = !!data.hasNextPage;
-
-                    items.forEach(function (image) {
-                        grid.appendChild(imageCard(image));
-                    });
-
-                    empty.hidden = grid.children.length > 0;
-                    loadMoreBtn.hidden = !hasNextPage;
-                    setStatus(items.length ? ('showing ' + grid.children.length + ' image' + (grid.children.length === 1 ? '' : 's')) : 'no results');
-                } catch (err) {
-                    if (err && err.name === 'AbortError') return;
-                    if (reset) {
-                        empty.hidden = grid.children.length > 0;
-                        if (grid.children.length === 0) {
-                            empty.textContent = 'Could not load images. ' + err.message;
-                        }
-                    }
-                    setStatus(err.message || 'failed to load images', true);
-                } finally {
-                    if (controller && controller.signal === signal) {
-                        loading = false;
-                    }
-                }
-            }
-
-            applyBtn.addEventListener('click', function () { loadImages({ reset: true }); });
-            randomBtn.addEventListener('click', function () {
-                orderBy.value = 'Random';
-                loadImages({ reset: true });
-            });
-            refreshBtn.addEventListener('click', function () {
-                loadImages({ reset: true });
-            });
-            clearTagsBtn.addEventListener('click', function () {
-                selectedTags.clear();
-                tagChips.querySelectorAll('.tag-chip').forEach(function (btn) {
-                    btn.setAttribute('aria-pressed', 'false');
-                });
-                updateSelectedTagsCount();
-            });
-            loadMoreBtn.addEventListener('click', function () {
-                if (!hasNextPage || loading) return;
-                page += 1;
-                loadImages({ reset: false });
-            });
-
-            dialogClose.addEventListener('click', function () { dialog.close(); });
-            dialog.addEventListener('click', function (e) {
-                if (e.target === dialog) dialog.close();
-            });
-
-            updateSelectedTagsCount();
-            loadTags();
-            loadImages({ reset: true });
-        })();
+            }, 20000);
+        });
     </script>
 
     <script>
