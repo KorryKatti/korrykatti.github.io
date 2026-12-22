@@ -1541,7 +1541,45 @@ const GROUP_LABELS = { menu: 'menu', navigation: 'navigation', site: 'site' };
         }
     });
 
-    document.addEventListener('DOMContentLoaded', function () {
+        document.addEventListener('DOMContentLoaded', function () {
         render(Panel.rows());
+    });
+})();
+
+// Homepage portrait: alternate between two images with a fade, starting in a
+// random order after the page has loaded.
+(function () {
+    const img = document.querySelector('.portrait img');
+    if (!img) return;
+
+    const IMAGES = ['assets/img/character.png', 'assets/img/character2.png'];
+    const HOLD_MS = 5000;
+    const FADE_MS = 600;
+
+    function preload(src) {
+        const pre = new Image();
+        pre.src = src;
+    }
+
+    window.addEventListener('load', function () {
+        let index = Math.random() < 0.5 ? 0 : 1;
+        IMAGES.forEach(preload);
+        img.src = IMAGES[index];
+
+        setInterval(function () {
+            index = (index + 1) % IMAGES.length;
+            const next = IMAGES[index];
+
+            if (Motion.reduced()) {
+                img.src = next;
+                return;
+            }
+
+            img.classList.add('is-hidden');
+            setTimeout(function () {
+                img.src = next;
+                img.classList.remove('is-hidden');
+            }, FADE_MS);
+        }, HOLD_MS);
     });
 })();

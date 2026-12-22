@@ -352,6 +352,11 @@ h1 .dot {
     display: block;
     height: 100%;
     width: auto;
+    transition: opacity 0.6s ease;
+}
+
+.portrait img.is-hidden {
+    opacity: 0;
 }
 
 .dark-mode .portrait {
