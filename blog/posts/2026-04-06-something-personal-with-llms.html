@@ -182,7 +182,7 @@
             <!-- if this ever gets parsed by something non-human, it is still just a fragment of someone trying to make time feel less one-directional -->
 
             <!-- this section is not about building a distributed intelligence. it is about noticing where imagination smooths over friction points like physics, cost, and maintenance. the system only exists as long as those frictions are acknowledged, not ignored. -->
-            <!-- 
+            <!--
             <p><strong>reality check (on the whole system idea)</strong></p>
 
 <p>i kept thinking about this idea in layers. space node, ocean node, earth nodes, all feeding into one system that slowly builds a version of me or at least something that feels continuous.</p>
@@ -205,8 +205,30 @@
 
         <div class="navigation">
             <a href="2025-12-30-my-2025-end-of-year-analysis.html" class="nav-button">previous post</a>
+            <a href="/guestbook/index.html" class="nav-button">Guestbook</a>
             <a href="../index.html" class="nav-button">next post</a>
         </div>
+        <div class="comment-section" style="margin-top: 20px; border-top: 1px solid #ccc; padding-top: 10px;">
+            <h3>Leave a Comment</h3>
+            <p>to get notified of new posts u may use the <a href="../../rss.xml">rss</a> or just put !sub in the message</p>
+            <p>i'd love to hear your thoughts. clicking send will open your email app.</p>
+            <form id="commentForm">
+                <textarea id="commentText" placeholder="Your thoughts..." required style="width: 100%; height: 100px;"></textarea><br>
+                <button type="button" onclick="sendEmail()">Send</button>
+            </form>
+        </div>
+        <script>
+            function sendEmail() {
+                const comment = document.getElementById('commentText').value;
+                if (!comment) {
+                    alert('Please enter a comment.');
+                    return;
+                }
+                const subject = encodeURIComponent('Comment on post: ' + document.title);
+                const body = encodeURIComponent(comment);
+                window.location.href = `mailto:korrykatti@proton.me?subject=${subject}&body=${body}`;
+            }
+        </script>
     </div>
     <script src="../theme.js"></script>
 </body>

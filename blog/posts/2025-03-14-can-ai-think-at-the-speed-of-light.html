@@ -73,8 +73,8 @@ import matplotlib.animation as animation
 
 # Generate random 3D data points
 num_points = 50
-data_points = np.random.rand(num_points, 3)  
-text_data = [f"Response {i}" for i in range(num_points)]  
+data_points = np.random.rand(num_points, 3)
+text_data = [f"Response {i}" for i in range(num_points)]
 query_point = np.random.rand(3)
 
 # Find the closest match
@@ -111,7 +111,7 @@ def update(frame):
 ani = animation.FuncAnimation(fig, update, frames=steps, interval=50, blit=False)
 
 # Save as GIF
-ani.save("search_animation.gif", writer="pillow", fps=20)  
+ani.save("search_animation.gif", writer="pillow", fps=20)
 
 plt.show()
             </code></pre>
@@ -164,8 +164,30 @@ plt.show()
 
         <div class="navigation">
             <a href="2025-01-03-hello-world.html" class="nav-button">Previous Post</a>
+            <a href="/guestbook/index.html" class="nav-button">Guestbook</a>
             <a href="2025-05-03-donuts-lifi-and-time-travel.html" class="nav-button">Next Post</a>
         </div>
+        <div class="comment-section" style="margin-top: 20px; border-top: 1px solid #ccc; padding-top: 10px;">
+            <h3>Leave a Comment</h3>
+            <p>to get notified of new posts u may use the <a href="../../rss.xml">rss</a> or just put !sub in the message</p>
+            <p>i'd love to hear your thoughts. clicking send will open your email app.</p>
+            <form id="commentForm">
+                <textarea id="commentText" placeholder="Your thoughts..." required style="width: 100%; height: 100px;"></textarea><br>
+                <button type="button" onclick="sendEmail()">Send</button>
+            </form>
+        </div>
+        <script>
+            function sendEmail() {
+                const comment = document.getElementById('commentText').value;
+                if (!comment) {
+                    alert('Please enter a comment.');
+                    return;
+                }
+                const subject = encodeURIComponent('Comment on post: ' + document.title);
+                const body = encodeURIComponent(comment);
+                window.location.href = `mailto:korrykatti@proton.me?subject=${subject}&body=${body}`;
+            }
+        </script>
     </div>
     <script src="../theme.js"></script>
 </body>

@@ -227,8 +227,30 @@
 
         <div class="navigation">
             <a href="2026-06-15-writing-a-text-editor-in-zig.html" class="nav-button" disabled>Previous Post</a>
-            <a href="#" class="nav-button">Next Post</a>
+            <a href="/guestbook/index.html" class="nav-button">Guestbook</a>
+            <a href="2026-12-31-my-2026.html" class="nav-button">Next Post</a>
         </div>
+        <div class="comment-section" style="margin-top: 20px; border-top: 1px solid #ccc; padding-top: 10px;">
+            <h3>Leave a Comment</h3>
+            <p>to get notified of new posts u may use the <a href="../../rss.xml">rss</a> or just put !sub in the message</p>
+            <p>i'd love to hear your thoughts. clicking send will open your email app.</p>
+            <form id="commentForm">
+                <textarea id="commentText" placeholder="Your thoughts..." required style="width: 100%; height: 100px;"></textarea><br>
+                <button type="button" onclick="sendEmail()">Send</button>
+            </form>
+        </div>
+        <script>
+            function sendEmail() {
+                const comment = document.getElementById('commentText').value;
+                if (!comment) {
+                    alert('Please enter a comment.');
+                    return;
+                }
+                const subject = encodeURIComponent('Comment on post: ' + document.title);
+                const body = encodeURIComponent(comment);
+                window.location.href = `mailto:korrykatti@proton.me?subject=${subject}&body=${body}`;
+            }
+        </script>
     </div>
     <script src="../theme.js"></script>
 </body>
