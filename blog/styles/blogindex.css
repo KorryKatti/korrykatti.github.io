@@ -26,7 +26,7 @@ body {
     color: var(--fg);
     font-family: var(--font);
     line-height: 1.5;
-    font-size: 15px;
+    font-size: clamp(1rem, 1.5vw, 1.875rem); /* ~15px at 16px base, scales fluidly */
     padding: 2rem 1rem;
     transition: background 0.2s, color 0.2s;
 }
@@ -159,7 +159,7 @@ body {
 /* Mobile */
 @media (max-width: 600px) {
     body {
-        font-size: 14px;
+        font-size: clamp(1rem, 2vw, 1.4rem); /* ~14px at 16px base */
         padding: 1rem;
     }
     
