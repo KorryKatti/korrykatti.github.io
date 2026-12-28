@@ -1552,9 +1552,10 @@ const GROUP_LABELS = { menu: 'menu', navigation: 'navigation', site: 'site' };
     const img = document.querySelector('.portrait img');
     if (!img) return;
 
-    const IMAGES = ['assets/img/character.png', 'assets/img/character2.png'];
+    // const IMAGES = ['assets/img/character.png', 'assets/img/character2.png'];
+    const IMAGES = ['assets/img/character.png','assets/img/character.png'];
     const HOLD_MS = 5000;
-    const FADE_MS = 600;
+    const FADE_MS = 60;
 
     function preload(src) {
         const pre = new Image();
