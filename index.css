@@ -84,7 +84,7 @@ body {
     background: var(--bg);
     color: var(--ink);
     font-family: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    font-size: 1rem;
+    font-size: clamp(0.9rem, 1.6vw, 1.1rem);
     font-weight: 400;
     line-height: 1.6;
     min-height: 100vh;
@@ -155,7 +155,7 @@ h1 .dot {
 .tagline {
     margin-top: 0.75rem;
     color: var(--ink-2);
-    font-size: 1rem;
+    font-size: clamp(0.9rem, 1.4vw, 1rem);
     max-width: 26rem;
 }
 
@@ -174,7 +174,7 @@ h1 .dot {
 .latest-post {
     margin-top: 0.6rem;
     color: var(--ink-muted);
-    font-size: 0.85rem;
+    font-size: clamp(0.75rem, 1.2vw, 0.85rem);
 }
 
 .latest-post a {
@@ -189,17 +189,48 @@ h1 .dot {
     border-bottom-color: var(--accent);
 }
 
+.microblog-link {
+    margin-top: 0.25rem;
+    color: var(--ink-muted);
+    font-size: clamp(0.72rem, 1.1vw, 0.8rem);
+}
+
+.microblog-link a {
+    color: var(--ink);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 1px;
+    transition: color var(--duration) var(--ease), border-color var(--duration) var(--ease);
+    animation: rgb-shift 3s infinite linear;
+}
+
+.microblog-link a:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    animation: none;
+}
+
+@keyframes rgb-shift {
+    0% { color: #ff0000; }
+    14% { color: #ff7f00; }
+    28% { color: #ffff00; }
+    42% { color: #00ff00; }
+    57% { color: #0000ff; }
+    71% { color: #4b0082; }
+    85% { color: #8b00ff; }
+    100% { color: #ff0000; }
+}
+
 .intro {
     margin-top: 1rem;
     color: var(--ink-2);
-    font-size: 0.95rem;
+    font-size: clamp(0.85rem, 1.4vw, 0.95rem);
     max-width: 26rem;
 }
 
 .domain-note {
     margin-top: 0.8rem;
     color: var(--ink-muted);
-    font-size: 0.76rem;
+    font-size: clamp(0.7rem, 1vw, 0.76rem);
     line-height: 1.5;
 }
 
@@ -219,7 +250,7 @@ h1 .dot {
     padding: 0.8rem 0;
     cursor: pointer;
     list-style: none;
-    font-size: 1.02rem;
+    font-size: clamp(0.95rem, 1.6vw, 1.02rem);
     font-weight: 500;
     text-transform: lowercase;
     letter-spacing: 0.02em;
@@ -250,7 +281,7 @@ h1 .dot {
 .panel-body {
     padding: 0.15rem 0 1rem;
     color: var(--ink-2);
-    font-size: 0.95rem;
+    font-size: clamp(0.88rem, 1.4vw, 0.95rem);
     animation: panel-in 160ms var(--ease);
 }
 
@@ -275,21 +306,21 @@ h1 .dot {
 
 .panel-list .meta {
     color: var(--ink-muted);
-    font-size: 0.82rem;
+    font-size: clamp(0.75rem, 1.1vw, 0.82rem);
     margin-left: 0.5rem;
 }
 
 #quote-display {
     margin-top: 0.75rem;
     color: var(--ink-2);
-    font-size: 0.9rem;
+    font-size: clamp(0.8rem, 1.3vw, 0.9rem);
     font-style: italic;
     min-height: 2.8rem;
 }
 
 #quote-display .small-text {
     font-style: normal;
-    font-size: 0.78rem;
+    font-size: clamp(0.7rem, 1vw, 0.78rem);
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
@@ -308,7 +339,7 @@ h1 .dot {
 
 .panel-links {
     margin-top: 0.6rem;
-    font-size: 0.85rem;
+    font-size: clamp(0.78rem, 1.2vw, 0.85rem);
     color: var(--ink-muted);
 }
 
@@ -374,7 +405,7 @@ h1 .dot {
     padding-top: 0.9rem;
     border-top: 1px solid var(--line);
     color: var(--ink-muted);
-    font-size: 0.78rem;
+    font-size: clamp(0.72rem, 1.1vw, 0.78rem);
     letter-spacing: 0.01em;
 }
 
@@ -404,7 +435,7 @@ h1 .dot {
     color: var(--ink-2);
     padding: 0.15rem 0.6rem;
     border-radius: 2px;
-    font-size: 0.78rem;
+    font-size: clamp(0.72rem, 1.1vw, 0.78rem);
     cursor: pointer;
     transition: border-color var(--duration) var(--ease), color var(--duration) var(--ease);
 }
