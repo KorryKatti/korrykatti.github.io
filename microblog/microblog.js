@@ -55,13 +55,38 @@ const likedPosts = new Set();
 // --- Styles --------------------------------------------------------------
 const style = document.createElement('style');
 style.textContent = `
-    #page { max-width: 598px; margin: 0 auto; padding: 2rem 1rem 5rem; }
+    #page { max-width: 598px; margin: 0 auto; padding: 2rem 1rem 5rem; font-family: 'Maple', 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif; }
     #page h1 {
         font-size: 1.75rem;
         font-weight: 600;
         letter-spacing: -0.02em;
         margin: 0 0 0.25rem;
         color: var(--ink);
+    }
+    .mb-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 0.25rem;
+    }
+    .mb-home {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--ink);
+        background: var(--bg-raised);
+        border: 1px solid var(--line);
+        padding: 0.2rem 0.6rem;
+        border-radius: 6px;
+        transition: background var(--duration) var(--ease), border-color var(--duration) var(--ease), color var(--duration) var(--ease);
+    }
+    .mb-home:hover {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
     }
     #page .subtitle {
         font-size: 0.85rem;
@@ -178,6 +203,66 @@ style.textContent = `
     .like-btn.liked { color: var(--accent); }
     .like-icon { font-size: 1.1rem; line-height: 1; }
     .like-count { font-size: 0.9rem; }
+
+    /* Reply */
+    .reply-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: none;
+        border: none;
+        color: var(--ink-2);
+        padding: 0.3rem 0.6rem;
+        border-radius: 8px;
+        font: inherit;
+        font-size: 0.9rem;
+        cursor: pointer;
+        min-width: 0;
+    }
+    .reply-btn:hover { background: rgba(0,0,0,0.05); color: var(--accent); }
+    .reply-wrap {
+        margin-top: 0.85rem;
+        padding: 0.85rem 0 0;
+        border-top: 1px solid var(--line);
+        display: none;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    .reply-wrap.open { display: flex; }
+    .reply-label {
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .reply-textarea {
+        width: 100%;
+        min-height: 96px;
+        resize: vertical;
+        font: inherit;
+        font-size: 0.95rem;
+        color: var(--ink);
+        background: transparent;
+        border: none;
+        outline: none;
+        padding: 0.35rem 0;
+        line-height: 1.5;
+    }
+    .reply-textarea::placeholder { color: var(--ink-muted); opacity: 0.6; }
+    .reply-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+    }
+    .reply-count { font-variant-numeric: tabular-nums; }
+    .reply-copy, .reply-send { cursor: pointer; font-size: 0.8rem; }
+    .reply-copy:hover { color: var(--ink); }
+    .reply-send { color: var(--accent); font-weight: 600; }
+    .reply-send:hover { color: var(--accent-alt); text-decoration: underline; }
+
     .log-item { color: var(--ink-muted); font-size: 0.9rem; text-align: center; padding: 3rem; }
 
     /* Lightbox */
@@ -327,7 +412,14 @@ async function fetchMicroblogFeed() {
                         <span class="like-icon">★</span>
                         <span class="like-count">${likes}</span>
                     </button>
+                    <button class="reply-btn" aria-label="reply" type="button"
+                        data-post-id="${escapeHtml(post.id)}"
+                        data-post-handle="${escapeHtml(authorHandle || '')}">
+                        <span class="reply-icon">↳</span>
+                        <span>Reply</span>
+                    </button>
                 </div>
+                <div class="reply-wrap" data-post-id="${escapeHtml(post.id)}"></div>
             `;
             container.appendChild(postEl);
         });
@@ -376,6 +468,77 @@ document.getElementById('feed')?.addEventListener('click', async (e) => {
     } catch (err) {
         console.error('like failed', err);
     }
+});
+
+// --- Reply (mailto) --------------------------------------------------------
+function toggleReply(postId, handle) {
+    const wrap = document.querySelector(`.reply-wrap[data-post-id="${escapeHtml(postId)}"]`);
+    if (!wrap) return;
+    if (wrap.classList.contains('open')) {
+        wrap.classList.remove('open');
+        wrap.innerHTML = '';
+        return;
+    }
+    // Close any other open reply wraps
+    document.querySelectorAll('.reply-wrap.open').forEach(w => {
+        w.classList.remove('open');
+        w.innerHTML = '';
+    });
+
+    wrap.classList.add('open');
+    wrap.innerHTML = `
+        <div class="reply-label">
+            <span class="reply-icon">↳</span>
+            <span>Replying to ${handle || 'author'}</span>
+        </div>
+        <textarea class="reply-textarea" placeholder="Your reply message..."></textarea>
+        <div class="reply-actions">
+            <span class="reply-count">0 / 1800</span>
+            <div style="display:flex;gap:0.6rem;">
+                <button class="reply-copy" type="button" title="Copy mailto link">Copy Email</button>
+                <a class="reply-send" style="display:inline-flex;align-items:center;gap:0.3rem;">Send in Mail</a>
+            </div>
+        </div>
+    `;
+
+    const txt = wrap.querySelector('.reply-textarea');
+    const count = wrap.querySelector('.reply-count');
+    const copyBtn = wrap.querySelector('.reply-copy');
+    const sendLink = wrap.querySelector('.reply-send');
+
+    txt.oninput = () => {
+        count.textContent = `${txt.value.length} / 1800`;
+    };
+
+    const getMailLink = () => {
+        const link = `${window.location.origin}${window.location.pathname}#post-${postId}`;
+        const subject = `Reply: ${handle || 'author'} (${link})`;
+        const body = `Replying to your update:\n\n---\n${txt.value}\n\n---\nSent from Microblog`;
+        return `mailto:korry@2652589.xyz?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    };
+
+    copyBtn.onclick = () => {
+        navigator.clipboard.writeText(getMailLink()).then(() => {
+            const original = copyBtn.textContent;
+            copyBtn.textContent = 'Copied!';
+            setTimeout(() => { copyBtn.textContent = original; }, 1500);
+        });
+    };
+
+    sendLink.onclick = (e) => {
+        e.preventDefault();
+        window.location.href = getMailLink();
+    };
+
+    txt.focus();
+}
+
+document.getElementById('feed')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.reply-btn');
+    if (!btn) return;
+    const postId = btn.dataset.postId;
+    const handle = btn.dataset.postHandle;
+    toggleReply(postId, handle);
 });
 
 // Fetch on load
